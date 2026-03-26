@@ -11,19 +11,19 @@ class BullmqManager {
     const worker = new Worker(
       "game",
       async (job) => {
-        // Will print { foo: 'bar'} for the first job
-        // and { qux: 'baz' } for the second.
-        console.log(job.id);
-        console.log(job.data);
+        if (job.id) {
+          console.log(job.id);
+          console.log(job.data);        
+          this.worker(job.id, job.data);
+        }
       },
       { connection: BullmqManager.getConnection() },
     );
 
-
     worker.on("completed", (job) => {
-      console.log("job completed ", job.id)
-      console.log("job completed ", job.data)
-    })
+      console.log("job completed ", job.id);
+      console.log("job completed ", job.data);
+    });
   }
 
   private static getConnection() {
@@ -53,6 +53,10 @@ class BullmqManager {
       payload: { choco: "hello" },
     });
   };
+
+  worker = (id: string, data: any) => {    
+    // meat of the logic
+  };  
 }
 
 export const bullmqManager = BullmqManager.getInstance();
